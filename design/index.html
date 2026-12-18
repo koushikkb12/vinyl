@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinyl — Design room</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#101012;color:#f6f5f2}
+body{margin:0}
+header,nav,footer,.title,.controls,dialog div,.bar,.choice{display:flex;align-items:center}
+header,nav,footer{max-width:1360px;margin:auto;padding:0 4vw}
+header{height:74px;border-bottom:1px solid #ffffff14;gap:12px}
+header strong{font-size:25px;letter-spacing:-1.3px}
+header span{font-size:14px;color:#a6a6af;border-left:1px solid #333337;padding-left:16px;margin-left:4px}
+button,a {font:inherit;color:inherit;cursor:pointer;background:none;text-decoration:none;border:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border-radius:20px;padding:8px 14px;transition:background .15s}
+header button,dialog a,.choice{margin-left:auto;background:#29292c;font-weight:550;font-size:13px}
+button:hover,a:hover{background:#ffffff18;color:white}
+nav {margin:24px auto;justify-content:center;gap:4px;overflow:auto;scrollbar-width:none}
+nav button {font-size:14px;font-weight:550;color:#a5a4ae}
+nav button[aria-pressed=true]{background:#eeede9;color:#151518}
+main{width:min(94%,1220px,113vh);display:grid;grid-template-columns:repeat(3,1fr);margin:auto;gap:clamp(16px,3vw,48px)}
+section {min-width:0}
+.title {margin-bottom:13px;gap:8px;font-size:clamp(15px,1.3vw,20px);font-weight:620;letter-spacing:-.6px}
+.title b {color:var(--ink);font:500 14px ui-monospace,monospace}
+.title a,.bar button{padding:7px;margin-left:auto;color:#afafb7}
+.zoom {display:block;border-radius:10% / 4.5%;width:100%;padding:0;box-shadow:0 0 0 1px #ffffff20,0 16px 38px #0004;overflow:hidden;cursor:zoom-in}
+.zoom:hover{box-shadow:0 0 0 1px var(--ink)}
+img {display:block;width:100%}
+.bar {margin:12px 0 6px}
+.bar button{margin:0;width:100%;font-size:13px;letter-spacing:.1px}
+.bar button[aria-pressed=true]{color:var(--ink);background:#ffffff10}
+main.flow {display:block;max-width:950px}
+.flow section{margin-bottom:35px}
+.flow .zoom {border-radius:4% / 8.95%}
+footer{justify-content:center;flex-wrap:wrap;gap:10px;padding:24px;font-size:13px;color:#acaab3}
+footer output {max-width:680px;text-align:center}
+dialog {background:#151517;border:1px solid #ffffff24;padding:13px 15px 16px;border-radius:24px;max-width:96vw;color:inherit}
+dialog::backdrop{background:#07070aee}
+dialog div{gap:7px;margin-bottom:12px;font-size:14px;font-weight:600}
+dialog img{max-height:80vh;max-width:90vw;width:auto;margin:auto;border-radius:15px}
+dialog button{padding:7px}
+dialog a{padding:7px}
+:focus-visible {outline:3px solid #a48aff;outline-offset:2px}
+@media(max-width:850px){
+ main{width:93%;gap:15px}
+ .title{font-size:14px;gap:5px}
+ .title a{display:none}
+}
+@media(max-width:680px){
+ header{height:62px} header span{display:none}
+ nav{justify-content:flex-start;margin:14px auto}
+ main{display:block;max-width:385px}
+ main section {margin-bottom:26px}
+ .title{font-size:17px}
+ .title a{display:flex}
+ footer{position:sticky;bottom:0;background:#101012ee;padding:10px 12px;backdrop-filter:blur(12px)}
+}
+</style>
+</head>
+<body>
+<header><div id="mark"></div><strong>Vinyl</strong><span>Design room</span><button id="copy">Copy picks</button></header>
+<nav aria-label="Screen to compare"></nav>
+<main></main>
+<footer><output aria-live="polite"></output><button id="reset">Reset</button></footer>
+<dialog><div><span></span><a target="_blank" rel="noopener">Full size ↗</a><button aria-label="Close"></button></div><img alt=""></dialog>
+<script src="icons.js"></script>
+<script src="frames.js"></script>
+<script>
+const $=s=>document.querySelector(s)
+let index=Math.max(0,pages.indexOf(location.hash.slice(1)))
+const codes=['A','B','C']
+let picks=Array(5).fill(null)
+try{const value=JSON.parse(localStorage.getItem('vinyl-picks'));if(Array.isArray(value)&&value.length===5&&value.every(v=>v===null||codes.includes(v)))picks=value}catch{}
+const dialog=$('dialog')
+$('#mark').innerHTML=icon('Disc3',32)
+$('dialog button').innerHTML=icon('X',19)
+$('dialog button').onclick=()=>dialog.close()
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+function selection(){
+ return labels.map((label,i)=>label+' '+(picks[i]||'–')).join('  ·  ')
+}
+function update(){
+ try{localStorage.setItem('vinyl-picks',JSON.stringify(picks))}catch{}
+ $('output').textContent=picks.some(Boolean)?selection():'Pick one design for each screen. Your choices stay in this browser.'
+ $('#reset').hidden=!picks.some(Boolean)
+ $('#reset').style.display=picks.some(Boolean)?'inline-flex':'none'
+ $('#copy').disabled=!picks.some(Boolean)
+ $('#copy').style.opacity=picks.some(Boolean)?1:.5
+ $('#copy').innerHTML=icon('Copy',15)+'Copy picks'
+ document.querySelectorAll('.bar button').forEach((btn,i)=>{
+   const chosen=picks[index]===codes[i]
+   btn.setAttribute('aria-pressed',chosen)
+   btn.innerHTML=chosen?icon('Check',16)+'Picked '+codes[i]:'Pick '+codes[i]
+ })
+}
+function show(i){
+ index=i
+ location.hash=pages[index]
+ $('nav').innerHTML=labels.map((name,j)=>`<button aria-pressed="${index===j}" onclick="show(${j})">${name}</button>`).join('')
+ $('nav button[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
+ $('main').className=pages[i]
+ $('main').innerHTML=styles.map((key,j)=>`<section style="--ink:${['#c4aeff','#f5f1e9','#f5b164'][j]}">
+ <div class="title"><b>${codes[j]}</b> ${names[j]}<a aria-label="Open complete board for ${names[j]}" title="Complete board" href="${key}-board.jpg" target="_blank" rel="noopener">${icon('GalleryHorizontalEnd',17)}</a></div>
+ <button class="zoom" onclick="zoom(${j})" aria-label="Enlarge ${names[j]}"><img src="screens/${key}-${pages[i]}.png" alt="${names[j]} · ${labels[i]}"></button>
+ <div class="bar"><button onclick="pick(${j})"></button></div>
+ </section>`).join('')
+ update()
+}
+function pick(j){picks[index]=picks[index]===codes[j]?null:codes[j];update()}
+function zoom(j){
+ const img=document.querySelectorAll('main img')[j]
+ $('dialog img').src=$('dialog a').href=img.src
+ $('dialog span').textContent=$('dialog img').alt=img.alt
+ dialog.showModal()
+}
+$('#reset').onclick=()=>{picks.fill(null);update()}
+$('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(selection());$('#copy').textContent='Copied'}
+ catch{const range=document.createRange();range.selectNodeContents($('output'));getSelection().removeAllRanges();getSelection().addRange(range);$('#copy').textContent='Press ⌘C or Ctrl+C'}
+}
+window.onhashchange=()=>{const j=pages.indexOf(location.hash.slice(1));if(j>=0&&j!==index)show(j)}
+window.onkeydown=e=>{
+ if(dialog.open)return
+ if(e.key==='ArrowRight')show((index+1)%5)
+ if(e.key==='ArrowLeft')show((index+4)%5)
+}
+show(index)
+</script>
+</body></html>

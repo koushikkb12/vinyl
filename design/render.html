@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vinyl frame</title>
+<link rel="stylesheet" href="frames.css">
+<style>
+body{background:#121213;color:#fff;font:500 18px -apple-system,BlinkMacSystemFont,sans-serif}
+.board{width:1400px;padding:35px 48px;background:linear-gradient(165deg,#242427,#111112)}
+.board header {display:flex;align-items:center;font-size:28px;letter-spacing:-1px;margin-bottom:26px;font-weight:650}
+.board header span{margin-left:auto;font-size:15px;letter-spacing:0;color:#ccc;font-weight:450}
+.row{display:flex;justify-content:space-between}
+.board figure{margin:0;width:310px}
+.board figcaption{font-size:16px;text-align:center;margin:15px 0 25px;color:#cfced2}
+.board figure img{display:block;width:100%;border-radius:29px;box-shadow:0 0 0 1px #ffffff18,0 8px 18px #0003}
+.board figure:last-child.land {width:780px;margin:auto}
+.board .land figcaption {margin-bottom:0}
+</style>
+<body>
+<script src="icons.js"></script>
+<script src="frames.js"></script>
+<script>
+const [t,p] = location.search.slice(1).split('-'), idx=styles.indexOf(t)
+const directory=t==='emulator'?'emulator/':'screens/'+t+'-'
+const title=t==='emulator'?'Obsidian Studio　 /　 Emulator':('ABC'[idx]+'　'+names[idx])
+function preview(i) {return `<figure class="${i===4?'land':''}"><img src="${directory}${pages[i]}.png"><figcaption>${labels[i]}</figcaption></figure>`}
+document.body.innerHTML = p==='board'?`<div class="board"><header>${title}<span>Vinyl　 /　 Android</span></header><div class="row">${[0,1,2,3].map(preview).join('')}</div>${preview(4)}</div>`:frame(t,p)
+</script>

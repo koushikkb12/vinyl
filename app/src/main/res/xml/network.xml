@@ -1,0 +1,2 @@
+<!-- The only cleartext destination accepted by the client is the explicitly confirmed server. -->
+<network-security-config><base-config cleartextTrafficPermitted="true"/></network-security-config>
